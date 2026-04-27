@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance Study Pro | Exam Prep</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .option-btn:disabled { cursor: not-allowed; opacity: 0.7; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans">
+
+    <nav class="bg-blue-900 text-white p-4 shadow-lg">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold tracking-tight">FINANCE<span class="text-blue-400">STUDY</span>PRO</h1>
+            <div class="text-sm bg-blue-800 px-3 py-1 rounded">2026 Exam Edition</div>
+        </div>
+    </nav>
+
+    <main class="max-w-2xl mx-auto mt-10 p-4">
+        <div id="quiz-card" class="bg-white rounded-2xl shadow-xl p-8 border border-slate-200">
+            
+            <div class="w-full bg-gray-200 rounded-full h-1.5 mb-6">
+                <div id="progress-bar" class="bg-blue-600 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+
+            <div id="quiz-content">
+                <div class="flex justify-between items-center mb-4">
+                    <span id="unit-tag" class="text-xs font-semibold tracking-widest text-blue-600 uppercase bg-blue-50 px-2 py-1 rounded">Loading...</span>
+                    <span id="q-count" class="text-sm text-slate-400 font-medium">Question 1/2</span>
+                </div>
+                
+                <h2 id="question-text" class="text-xl font-semibold text-slate-800 leading-snug mb-8">
+                    Loading your exam questions...
+                </h2>
+
+                <div id="options-container" class="grid gap-4">
+                    </div>
+
+                <div id="feedback-area" class="mt-8 hidden">
+                    <div id="explanation" class="p-4 rounded-lg mb-4 text-sm"></div>
+                    <button id="next-btn" class="w-full bg-slate-900 text-white font-bold py-4 rounded-xl hover:bg-slate-800 transition-all transform active:scale-95">
+                        Continue to Next Question
+                    </button>
+                </div>
+            </div>
+
+            <div id="results-content" class="hidden text-center py-10">
+                <div class="text-6xl mb-4">🎓</div>
+                <h2 class="text-3xl font-bold text-slate-800">Quiz Complete!</h2>
+                <p id="final-score" class="text-lg text-slate-600 mt-2 mb-8"></p>
+                
+                <div id="weak-areas-box" class="bg-orange-50 border border-orange-100 p-4 rounded-xl mb-8 text-left hidden">
+                    <h3 class="text-orange-800 font-bold text-sm uppercase mb-2">Areas to focus on:</h3>
+                    <ul id="weak-areas-list" class="text-orange-700 text-sm list-disc list-inside"></ul>
+                </div>
+
+                <button onclick="location.reload()" class="bg-blue-600 text-white px-8 py-3 rounded-full font-bold hover:bg-blue-700 transition">
+                    Restart Study Session
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Sample Questions Database (We can expand this later)
+        const quizData = [
+            {
+                unit: "Equity Securities",
+                q: "A corporation's board of directors has declared a cash dividend. On which of the following dates does the stock begin trading without the dividend included in the price?",
+                options: ["Declaration Date", "Record Date", "Ex-dividend Date", "Payment Date"],
+                correct: 2,
+                why: "The ex-dividend date is the first day a stock trades without the dividend. It is typically one business day before the record date."
+            },
+            {
+                unit: "Debt Instruments",
+                q: "Which of the following debt instruments is issued at a discount and matures at face value?",
+                options: ["Treasury Bonds", "Treasury Notes", "Treasury Bills", "Corporate Bonds"],
+                correct: 2,
+                why: "T-Bills are zero-coupon securities. They do not pay periodic interest; instead, they are sold at a discount and mature at par."
+            }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+        let missedUnits = [];
+
+        const qText = document.getElementById('question-text');
+        const unitTag = document.getElementById('unit-tag');
+        const qCount = document.getElementById('q-count');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const explanation = document.getElementById('explanation');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+
+        function loadQuestion() {
+            const data = quizData[currentQ];
+            
+            // Update UI
+            qText.innerText = data.q;
+            unitTag.innerText = data.unit;
+            qCount.innerText = `Question ${currentQ + 1}/${quizData.length}`;
+            progressBar.style.width = `${(currentQ / quizData.length) * 100}%`;
+            
+            optionsContainer.innerHTML = '';
+            feedbackArea.classList.add('hidden');
+
+            data.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.innerHTML = opt;
+                btn.className = "option-btn w-full text-left p-4 border-2 border-slate-100 rounded-xl hover:border-blue-200 hover:bg-blue-50 transition-all font-medium text-slate-700";
+                btn.onclick = () => handleAnswer(i, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(choice, btn) {
+            const correct = quizData[currentQ].correct;
+            const allBtns = document.querySelectorAll('.option-btn');
+            
+            allBtns.forEach(b => b.disabled = true);
+            feedbackArea.classList.remove('hidden');
+            explanation.innerText = quizData[currentQ].why;
+
+            if (choice === correct) {
+                btn.classList.replace('border-slate-100', 'border-green-500');
+                btn.classList.add('bg-green-50', 'text-green-800');
+                explanation.classList.add('bg-green-50', 'text-green-700');
+                score++;
+            } else {
+                btn.classList.replace('border-slate-100', 'border-red-500');
+                btn.classList.add('bg-red-50', 'text-red-800');
+                explanation.classList.add('bg-slate-100', 'text-slate-600');
+                allBtns[correct].classList.add('bg-green-50', 'border-green-500', 'text-green-800');
+                missedUnits.push(quizData[currentQ].unit);
+            }
+        }
+
+        nextBtn.onclick = () => {
+            currentQ++;
+            if (currentQ < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        };
+
+        function showResults() {
+            document.getElementById('quiz-content').classList.add('hidden');
+            document.getElementById('results-content').classList.remove('hidden');
+            progressBar.style.width = '100%';
+            document.getElementById('final-score').innerText = `You scored ${score} out of ${quizData.length}`;
+
+            if (missedUnits.length > 0) {
+                const list = document.getElementById('weak-areas-list');
+                const box = document.getElementById('weak-areas-box');
+                box.classList.remove('hidden');
+                // Remove duplicates from missed units
+                [...new Set(missedUnits)].forEach(unit => {
+                    const li = document.createElement('li');
+                    li.innerText = unit;
+                    list.appendChild(li);
+                });
+            }
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
